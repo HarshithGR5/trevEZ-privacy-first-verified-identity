@@ -1,0 +1,85 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# trevEZ monorepo .gitignore  (backend · blockchain · mobile · web)
+# ─────────────────────────────────────────────────────────────────────────────
+
+# 🔐 SECRETS — never commit (these hold private keys / signing keys)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.json
+
+# ── Python / FastAPI (backend) ───────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.db
+*.sqlite3
+backend/foreignagent.db
+backend/pack_signing_key.pem
+*.log
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ── Node / Next.js (web) ─────────────────────────────────────────────────────
+node_modules/
+.next/
+out/
+build/
+dist/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ── Hardhat / Solidity (blockchain) ──────────────────────────────────────────
+blockchain/node_modules/
+blockchain/artifacts/
+blockchain/cache/
+blockchain/typechain-types/
+blockchain/coverage/
+blockchain/coverage.json
+blockchain/circuits/build/
+blockchain/deployments/localhost.json
+blockchain/deployments/hardhat.json
+
+# ── Flutter / Dart (mobile) ──────────────────────────────────────────────────
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/build/
+mobile/.gradle/
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/android/key.properties
+mobile/android/app/debug/
+mobile/android/app/profile/
+mobile/android/app/release/
+mobile/ios/Pods/
+mobile/ios/.symlinks/
+mobile/**/GeneratedPluginRegistrant.*
+*.iml
+*.jks
+*.keystore
+
+# ── Editors / OS ─────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+
+# ── Misc build/run artifacts ─────────────────────────────────────────────────
+*.out.log
+*.err.log
+server.out.log
+server.err.log

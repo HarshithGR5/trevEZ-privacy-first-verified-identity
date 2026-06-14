@@ -1,0 +1,382 @@
+{
+  "info": {
+    "name": "ForeignAgent API",
+    "_postman_id": "f0a9e1c2-7b3d-4a6e-9c11-foreignagent01",
+    "description": "Privacy-preserving, decentralized, offline-capable identity verification with a two-sided TRST token economy. Requests are ordered to walk the full demo loop. Tests auto-capture token / addresses / session_id into collection variables, so you can run them top-to-bottom (or as a Collection Run).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000" },
+    { "key": "token", "value": "" },
+    { "key": "vendorToken", "value": "" },
+    { "key": "userAddress", "value": "" },
+    { "key": "vendorId", "value": "1" },
+    { "key": "vendorAddress", "value": "" },
+    { "key": "holderDid", "value": "" },
+    { "key": "credentialId", "value": "" },
+    { "key": "sessionId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Meta",
+      "item": [
+        {
+          "name": "Root",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/", "host": ["{{baseUrl}}"], "path": [""] } }
+        },
+        {
+          "name": "Health",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] } }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register (traveler)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('token', j.access_token);",
+                  "pm.collectionVariables.set('userAddress', j.wallet_address);",
+                  "pm.test('registered', () => pm.expect(j.access_token).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"arjun@example.com\",\n  \"password\": \"secret123\",\n  \"role\": \"traveler\",\n  \"display_name\": \"Arjun\",\n  \"city\": \"Paris\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('token', j.access_token);",
+                  "pm.collectionVariables.set('userAddress', j.wallet_address);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"arjun@example.com\",\n  \"password\": \"secret123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "KYC & Credentials",
+      "item": [
+        {
+          "name": "KYC verify (mock DigiLocker)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('holderDid', j.did);",
+                  "pm.test('over18', () => pm.expect(j.over18).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Arjun Mehta\",\n  \"dob\": \"1996-04-12\",\n  \"document_type\": \"passport\",\n  \"document_last4\": \"4821\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/kyc/verify", "host": ["{{baseUrl}}"], "path": ["kyc", "verify"] }
+          }
+        },
+        {
+          "name": "Issue credential",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('credentialId', j.id);",
+                  "pm.test('has offer QR', () => pm.expect(j.offer_qr).to.include('data:image'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"holder_did\": \"{{holderDid}}\",\n  \"schema_id\": \"foreignagent:guest-eligibility:v1\",\n  \"claims\": { \"isVerified\": true, \"over18\": true }\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/credentials/issue", "host": ["{{baseUrl}}"], "path": ["credentials", "issue"] }
+          }
+        },
+        {
+          "name": "Credential status",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/credentials/{{credentialId}}/status", "host": ["{{baseUrl}}"], "path": ["credentials", "{{credentialId}}", "status"] }
+          }
+        },
+        {
+          "name": "Revoke credential",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/credentials/{{credentialId}}/revoke", "host": ["{{baseUrl}}"], "path": ["credentials", "{{credentialId}}", "revoke"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vendors",
+      "item": [
+        {
+          "name": "Register vendor account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('vendorToken', j.access_token);",
+                  "pm.collectionVariables.set('vendorAddress', j.wallet_address);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"lumiere@example.com\",\n  \"password\": \"secret123\",\n  \"role\": \"vendor\",\n  \"display_name\": \"Hotel Lumiere\",\n  \"city\": \"Paris\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "Onboard vendor (linked to account)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('vendorId', j.id);",
+                  "pm.collectionVariables.set('vendorAddress', j.wallet_address);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{vendorToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hotel Lumiere Demo\",\n  \"category\": \"hotel\",\n  \"city\": \"Paris\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/vendors/onboard", "host": ["{{baseUrl}}"], "path": ["vendors", "onboard"] }
+          }
+        },
+        {
+          "name": "Get my vendor",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{vendorToken}}" }],
+            "url": { "raw": "{{baseUrl}}/vendors/me", "host": ["{{baseUrl}}"], "path": ["vendors", "me"] }
+          }
+        },
+        {
+          "name": "List vendors",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/vendors", "host": ["{{baseUrl}}"], "path": ["vendors"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verification (core loop)",
+      "item": [
+        {
+          "name": "Create proof request (vendor)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('sessionId', j.session_id);",
+                  "pm.test('has request QR', () => pm.expect(j.request_qr).to.include('data:image'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vendor_id\": {{vendorId}},\n  \"required_claims\": { \"isVerified\": true, \"over18\": true }\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/verify/request", "host": ["{{baseUrl}}"], "path": ["verify", "request"] }
+          }
+        },
+        {
+          "name": "Callback — holder posts on-device proof",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('verified, 0 bytes', () => {",
+                  "  pm.expect(j.result).to.eql(true);",
+                  "  pm.expect(j.bytes_of_pii_received).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"session_id\": \"{{sessionId}}\",\n  \"holder_address\": \"{{userAddress}}\",\n  \"offline\": false,\n  \"proof\": {\n    \"a\": [\"0x1\", \"0x2\"],\n    \"b\": [[\"0x3\", \"0x4\"], [\"0x5\", \"0x6\"]],\n    \"c\": [\"0x7\", \"0x8\"],\n    \"publicSignals\": { \"isVerified\": true, \"over18\": true }\n  }\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/verify/callback", "host": ["{{baseUrl}}"], "path": ["verify", "callback"] }
+          }
+        },
+        {
+          "name": "Poll verification result (vendor UI)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/verify/{{sessionId}}", "host": ["{{baseUrl}}"], "path": ["verify", "{{sessionId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gamification",
+      "item": [
+        {
+          "name": "Balance (user)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/rewards/balance/{{userAddress}}", "host": ["{{baseUrl}}"], "path": ["rewards", "balance", "{{userAddress}}"] }
+          }
+        },
+        {
+          "name": "Leaderboard (global)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/leaderboard?scope=global&limit=20", "host": ["{{baseUrl}}"], "path": ["leaderboard"], "query": [{ "key": "scope", "value": "global" }, { "key": "limit", "value": "20" }] }
+          }
+        },
+        {
+          "name": "Leaderboard (city)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/leaderboard?scope=city&city=Paris", "host": ["{{baseUrl}}"], "path": ["leaderboard"], "query": [{ "key": "scope", "value": "city" }, { "key": "city", "value": "Paris" }] }
+          }
+        },
+        {
+          "name": "Badges (user)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/badges/{{userAddress}}", "host": ["{{baseUrl}}"], "path": ["badges", "{{userAddress}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI Packs (signed)",
+      "item": [
+        {
+          "name": "Pack signing public key",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/packs/pubkey", "host": ["{{baseUrl}}"], "path": ["packs", "pubkey"] }
+          }
+        },
+        {
+          "name": "List packs",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/packs", "host": ["{{baseUrl}}"], "path": ["packs"] }
+          }
+        },
+        {
+          "name": "Get pack (verified payload)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/packs/1", "host": ["{{baseUrl}}"], "path": ["packs", "1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Offline",
+      "item": [
+        {
+          "name": "Create signed snapshot",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/offline/snapshot", "host": ["{{baseUrl}}"], "path": ["offline", "snapshot"] }
+          }
+        },
+        {
+          "name": "Latest snapshot",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/offline/latest", "host": ["{{baseUrl}}"], "path": ["offline", "latest"] }
+          }
+        }
+      ]
+    }
+  ]
+}

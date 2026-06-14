@@ -1,0 +1,15 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock
+
+# Generated platform folders (run `flutter create .` to regenerate)
+# (keep them if you customize native code)
+.idea/
+*.iml
+
+# Misc
+.DS_Store

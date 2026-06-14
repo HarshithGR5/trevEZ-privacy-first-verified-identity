@@ -1,0 +1,36 @@
+name: foreignagent
+description: ForeignAgent — privacy-preserving verified-guest wallet (iQOO Hackathon).
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.6.0 <4.0.0" # Color.withValues / CardThemeData need Flutter 3.27+
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  http: ^1.2.2
+  provider: ^6.1.2
+  mobile_scanner: ^5.2.3 # ML Kit barcode (on-device QR scan)
+  qr_flutter: ^4.1.0 # render proof-request QR (vendor side)
+  google_fonts: ^6.2.1
+  flutter_animate: ^4.5.0 # the "0 bytes" hero animation
+  shared_preferences: ^2.3.2 # persist token / wallet / backend URL
+  web3dart: ^2.7.3 # generate a real EVM keypair on-device (self-custody)
+  flutter_secure_storage: ^9.2.2 # private key never leaves the device
+  url_launcher: ^6.3.1 # open Basescan
+  google_mlkit_text_recognition: ^0.13.1 # on-device OCR (KYC docs)
+  google_mlkit_face_detection: ^0.11.1 # on-device face detect (liveness/match)
+  image_picker: ^1.1.2 # capture document + selfie
+  image: ^4.3.0 # crop the face region / encode base64
+  device_info_plus: ^10.1.2 # device fingerprint (NOT IMEI)
+  crypto: ^3.0.5 # hash safe fields -> document fingerprint
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

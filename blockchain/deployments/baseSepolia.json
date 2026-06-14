@@ -1,0 +1,12 @@
+{
+  "network": "baseSepolia",
+  "chainId": 84532,
+  "deployer": "0xB0f1CE565dA964127f984d327f4969213F77f1F6",
+  "contracts": {
+    "TrustToken": "0x81B499a4F18D2897F44A83E8018a98c1afBC2f1B",
+    "Rewards": "0x76A913d0726fa0701cf72E933a7A37Fd038998b8",
+    "Badges": "0x8331547ec57f73D47030A6481d4Fd7523a5b02F6",
+    "Verifier": "0x97bC336E542849482A4970c608F6b720A0Ac724c",
+    "verifierType": "MockVerifier"
+  }
+}

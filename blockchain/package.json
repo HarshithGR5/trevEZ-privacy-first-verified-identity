@@ -1,0 +1,25 @@
+{
+  "name": "foreignagent-contracts",
+  "version": "0.1.0",
+  "description": "ForeignAgent on-chain layer — TrustToken (ERC-20), Rewards, soulbound Badges, and a Groth16 ZK Verifier on Polygon Amoy.",
+  "license": "MIT",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "export-abis": "hardhat run scripts/export-abis.js",
+    "deploy:baseSepolia": "hardhat run scripts/deploy.js --network baseSepolia",
+    "deploy:local": "hardhat run scripts/deploy.js --network hardhat",
+    "mint-test:baseSepolia": "hardhat run scripts/mint-test.js --network baseSepolia",
+    "zk:setup": "node circuits/build.js"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.22.17"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.1.0",
+    "circomlib": "^2.0.5",
+    "dotenv": "^16.4.7",
+    "snarkjs": "^0.7.5"
+  }
+}

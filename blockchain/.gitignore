@@ -1,0 +1,9 @@
+node_modules/
+.env
+cache/
+artifacts/
+circuits/build/
+deployments/localhost.json
+typechain-types/
+coverage/
+coverage.json
